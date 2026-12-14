@@ -88,7 +88,7 @@ def free_port():
 
 
 PORT = free_port()
-VERSION = "1.6"
+VERSION = "1.7.1"
 def secret(name):
     f = HERE / name
     if not f.exists() or len(f.read_text().strip()) < 30:
@@ -1230,6 +1230,173 @@ def watch_updates(icon):
         time.sleep(6 * 3600)
 
 
+# ---------- Island: a small always-on-top player ----------
+ISLAND_OFF = HERE / "no_island.txt"
+
+
+def island_call(path, body=None):  # talk to our own server, so routing is the same as the web player
+    url = f"http://127.0.0.1:{PORT}{path}?k={KEY}"
+    data = None if body is None else json.dumps(body).encode()
+    with urllib.request.urlopen(url, data, timeout=3) as reply:
+        return json.loads(reply.read() or "null")
+
+
+def island():
+    import math
+    import tkinter as tk
+    root = tk.Tk()
+    root.overrideredirect(True)
+    root.attributes("-topmost", True)
+    hole = "#010203"  # this colour is see-through, which gives rounded corners
+    try:
+        root.attributes("-transparentcolor", hole)
+    except tk.TclError:
+        pass
+    small, wide = (170, 30), 430
+    state, spots = {}, []  # spots: clickable areas (x0, y0, x1, y1, click, double)
+    size = [float(small[0]), float(small[1])]
+    centre = [root.winfo_screenwidth() // 2, 4]
+    opened, listing, away, phase = [False], [False], [0.0], [0.0]
+    canvas = tk.Canvas(root, bg=hole, highlightthickness=0)
+    canvas.pack(fill="both", expand=True)
+
+    def poll():
+        while True:
+            try:
+                state.update(island_call("/state"))
+            except Exception:
+                pass
+            time.sleep(1)
+
+    def send(do, value=None):
+        def work():
+            try:
+                island_call("/cmd", {"do": do, "value": value})
+            except Exception:
+                pass
+        threading.Thread(target=work, daemon=True).start()
+
+    def pick(player):
+        if player["kind"] == "app":
+            if player["id"]:
+                send("source", player["id"])
+        elif player["site"] == "YouTube" or (player["site"] == "YouTube Music" and player["control"]):
+            send("select", player["id"])
+        else:
+            send("focus", player["id"])
+
+    def short(text, length):
+        return text if len(text) <= length else text[:length - 1] + "\u2026"
+
+    def text(x, y, words, size_, colour="white", anchor="w"):
+        canvas.create_text(x, y, text=words, fill=colour, anchor=anchor, font=("Segoe UI", size_))
+
+    def pill(w, h, r):
+        for x in (0, w - 2 * r):
+            for y in (0, h - 2 * r):
+                canvas.create_oval(x, y, x + 2 * r, y + 2 * r, fill="black", outline="black")
+        canvas.create_rectangle(r, 0, w - r, h, fill="black", outline="black")
+        canvas.create_rectangle(0, r, w, h - r, fill="black", outline="black")
+
+    def waves(left, right, middle, height, playing):
+        for colour, speed, turns, strength in (("#8b5cf6", 1.0, 2.0, 1.0), ("#22d3ee", 1.4, 3.0, 0.75),
+                                               ("#f472b6", 0.7, 2.5, 0.55)):
+            points = []
+            for i in range(41):
+                t = i / 40
+                swing = height * strength * math.sin(math.pi * t) if playing else 0.6
+                points += [left + (right - left) * t,
+                           middle + swing * math.sin(turns * math.tau * t + phase[0] * speed)]
+            canvas.create_line(*points, fill=colour, width=2, smooth=True)
+
+    def open_page():
+        webbrowser.open(address("127.0.0.1"))
+
+    def contents(w, players):
+        spots.append((0, 0, w, 52, None, open_page))  # double-click anywhere on top
+        text(22, 18, short(state.get("title") or "Nothing playing", 30), 10)
+        text(22, 36, short(state.get("artist") or "Double-click to open the player", 36), 8, "#9a9aa5")
+
+        def button(x, sign, action, size_=15):
+            text(x, 26, sign, size_, anchor="center")
+            spots.append((x - 18, 6, x + 18, 46, action, None))
+
+        def flip():
+            listing[0] = not listing[0]
+        button(285, "\u23EE", lambda: send("prev"))
+        button(322, "\u25B6" if state.get("paused", True) else "\u23F8", lambda: send("toggle"))
+        button(359, "\u23ED", lambda: send("next"))
+        button(400, "\u25B4" if listing[0] else "\u25BE", flip, 16)
+        if not listing[0]:
+            return
+        for i, player in enumerate(players):
+            y = 68 + i * 30
+            label = ("\u25B6  " if player["playing"] else "\u266A  ") + player["site"]
+            if player["title"]:
+                label += " \u00B7 " + player["title"]
+            text(22, y, short(label, 52), 9, "#b9a6ff" if player["selected"] else "white")
+            focus = (lambda x=player: send("focus", x["id"])) if player["kind"] == "tab" else None
+            spots.append((10, y - 14, w - 10, y + 14, lambda x=player: pick(x), focus))
+
+    def hit(e, double):
+        for x0, y0, x1, y1, click, twice in reversed(spots):
+            action = twice if double else click
+            if x0 <= e.x <= x1 and y0 <= e.y <= y1:
+                if action:
+                    action()
+                    return
+        if not opened[0]:
+            opened[0] = True
+
+    canvas.bind("<Button-1>", lambda e: hit(e, False))
+    canvas.bind("<Double-Button-1>", lambda e: hit(e, True))
+
+    def frame():
+        if ISLAND_OFF.exists():
+            root.withdraw()
+            return root.after(500, frame)
+        root.deiconify()
+        players = state.get("players", [])
+        playing = bool(state.get("title")) and not state.get("paused", True)
+        # open when the mouse is on it, close shortly after it leaves
+        px, py = root.winfo_pointerxy()
+        inside = abs(px - centre[0]) <= size[0] / 2 and centre[1] - 4 <= py <= centre[1] + size[1]
+        if inside:
+            opened[0], away[0] = True, 0.0
+        elif opened[0]:
+            away[0] = away[0] or time.monotonic()
+            if time.monotonic() - away[0] > 0.6:
+                opened[0], listing[0] = False, False
+        full = 52 + (len(players) * 30 + 8 if listing[0] else 0)
+        goal = (wide, full) if opened[0] else small
+        for i in (0, 1):
+            step = goal[i] - size[i]
+            size[i] = goal[i] if abs(step) < 1 else size[i] + step * 0.35
+        w, h = round(size[0]), round(size[1])
+        root.geometry(f"{w}x{h}+{centre[0] - w // 2}+{centre[1]}")
+        canvas.delete("all")
+        spots.clear()
+        pill(w, h, min(h // 2, 24))
+        phase[0] += 0.22
+        if not opened[0]:
+            if w < small[0] + 20:
+                waves(20, w - 20, h / 2, 9, playing)
+        elif w > wide - 30:
+            contents(w, players)
+        moving = [round(size[0]), round(size[1])] != list(goal)
+        root.after(33 if playing or moving or opened[0] else 120, frame)
+
+    threading.Thread(target=poll, daemon=True).start()
+    frame()
+    root.mainloop()
+
+
+def toggle_island(*_):
+    ISLAND_OFF.unlink() if ISLAND_OFF.exists() else ISLAND_OFF.write_text("off")
+
+
+threading.Thread(target=island, daemon=True).start()
+
 picture = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
 draw = ImageDraw.Draw(picture)
 draw.ellipse((0, 0, 63, 63), fill=(124, 92, 255))
@@ -1247,6 +1414,7 @@ menu = Menu(
     mode_item("Off (normal lid)", "off"),
     Menu.SEPARATOR,
     Item("Open extension folder", lambda *_: os.startfile(HERE / "MusicRemoteExtension")),
+    Item("Show island", toggle_island, checked=lambda _: not ISLAND_OFF.exists()),
     Item("Start with Windows", toggle_startup, checked=starts_with_windows),
     Item(lambda _: f"Update to {update['version']}" if update else "Check for updates", update_clicked),
     Item("Quit", lambda icon, _: icon.stop()),
