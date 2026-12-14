@@ -1,6 +1,9 @@
 """Music Remote: control YouTube Music in Brave from your phone on the same Wi-Fi."""
 import ctypes as C
+import hashlib
 import hmac
+import tempfile
+import urllib.request
 import json
 from http.cookies import SimpleCookie
 from urllib.parse import parse_qs, urlsplit
@@ -85,6 +88,7 @@ def free_port():
 
 
 PORT = free_port()
+VERSION = "1.6"
 def secret(name):
     f = HERE / name
     if not f.exists() or len(f.read_text().strip()) < 30:
@@ -102,7 +106,7 @@ def same(a, b):
 
 # ---------- Brave extension (written to disk on start) ----------
 MANIFEST = {
-    "manifest_version": 3, "name": "Music Remote", "version": "9.3",
+    "manifest_version": 3, "name": "Music Remote", "version": "10.0",
     "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAz9hPe55jNRgP2xBUtmj6rZ9NJrgQhA8BAJi3qybFSNwyD2uJgU6Qerzh7jWI5t1II0XonfayCuZHFP0LsRgLTQXlDeftdE/YomlBycabI8KAnfMS2N5zX+KMPLm+1uV6MoVWgBAjFNEqqGFnBZwKWGUvJABeFwXqQXBKYciYLCPac/bdjjAUyotxJ+XzOgTvbjSdoOGYtI+YfAQ+v2+2q7jsLbwusJRWWhYbhlctEezWkq8QrsidCsLc5ZU1QwnSNVp2zrDVwp8kZgTC5JHRnhp1NgyStv/SzUtanbeSrBlEXBnLqRbnUuEQLWDw7/RuGgFkyRZUvTTeONx2ZAgI9wIDAQAB",
     "action": {"default_title": "Music Remote"},
     "permissions": ["scripting", "alarms", "nativeMessaging"],
@@ -131,13 +135,17 @@ const post = body => fetch("http://127.0.0.1:SYNC_PORT/sync", {method: "POST", h
                                          body: JSON.stringify(body)})
   .then(r => r.json());
 
-const muted = new Set();  // only tabs we muted ourselves get unmuted
+// unmute every tab this extension muted, except the ones listed.
+// Asks the browser each time, so nothing is forgotten if the extension restarts.
+async function release(keep) {
+  for (const t of await chrome.tabs.query({muted: true}))
+    if (t.mutedInfo?.extensionId === chrome.runtime.id && !keep.includes(t.id))
+      chrome.tabs.update(t.id, {muted: false}).catch(() => {});
+}
 function focus(cmds) {
   for (const c of cmds.filter(c => c.do === "mute")) {
-    for (const id of c.value) if (!muted.has(id))
-      chrome.tabs.update(id, {muted: true}).then(() => muted.add(id)).catch(() => {});
-    for (const id of muted) if (!c.value.includes(id))
-      chrome.tabs.update(id, {muted: false}).catch(() => {}).then(() => muted.delete(id));
+    for (const id of c.value) chrome.tabs.update(id, {muted: true}).catch(() => {});
+    release(c.value);
   }
   for (const c of cmds.filter(c => c.do === "vtoggle"))
     chrome.scripting.executeScript({target: {tabId: c.value}, func: () => {
@@ -177,11 +185,13 @@ async function scan() {
     }
     return item;
   }));
-  focus(await post({open, who: WHO}));
+  const cmds = await post({open, who: WHO, ext: chrome.runtime.getManifest().version});
+  if (cmds.some(c => c.do === "reload")) return chrome.runtime.reload();
+  focus(cmds);
   for (const t of tabs)  // wake quiet YouTube Music tabs
     if (t.url.startsWith("https://music.")) chrome.tabs.sendMessage(t.id, {do: "report"}).catch(() => {});
 }
-const tick = () => scan().catch(() => {});
+const tick = () => scan().catch(() => release([]));
 setInterval(tick, 2000);
 chrome.alarms.create("wake", {periodInMinutes: 0.5});
 chrome.alarms.onAlarm.addListener(tick);
@@ -328,7 +338,7 @@ html{overflow-y:scroll}
 }
 </style>
 <div id="bg"></div>
-<div class="card"><div id="top"><small>Music Remote 1.5</small><small id="badge"></small><button id="gear" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M10 2h4l.5 3 1.7.7 2.5-1.8 2.8 2.8-1.8 2.5.7 1.7 3 .5v4l-3 .5-.7 1.7 1.8 2.5-2.8 2.8-2.5-1.8-1.7.7-.5 3h-4l-.5-3-1.7-.7-2.5 1.8-2.8-2.8 1.8-2.5-.7-1.7-3-.5v-4l3-.5.7-1.7-1.8-2.5 2.8-2.8 2.5 1.8 1.7-.7zM12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7z"/></svg></button></div>
+<div class="card"><div id="top"><small>Music Remote VERSION_HERE</small><small id="badge"></small><button id="gear" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M10 2h4l.5 3 1.7.7 2.5-1.8 2.8 2.8-1.8 2.5.7 1.7 3 .5v4l-3 .5-.7 1.7 1.8 2.5-2.8 2.8-2.5-1.8-1.7.7-.5 3h-4l-.5-3-1.7-.7-2.5 1.8-2.8-2.8 1.8-2.5-.7-1.7-3-.5v-4l3-.5.7-1.7-1.8-2.5 2.8-2.8 2.5 1.8 1.7-.7zM12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7z"/></svg></button></div>
 <div id="screen" hidden><div id="frame"></div>
  <button id="vsound">🔇 Sound here</button><button id="vplay">Play / pause</button><button id="vsync">Sync</button><button id="vopen">Open tab</button><button id="vclose">Close video</button>
  <p><small id="vnote">Sound comes from the laptop.</small></p></div><img id="art" alt=""><h3 id="title">Connecting…</h3><small id="artist"></small>
@@ -526,7 +536,13 @@ function screenSync(s) {
   el("screen").hidden = !p;
   document.body.classList.toggle("theater", !!p);
   el("warn").textContent = refused ? "This video only plays on YouTube. Double-click its tab to watch." : s.warn || "";
-  if (!p) { if (soundHere && shown) send("unquiet");
+  if (!p) { if (soundHere) {
+      send("unquiet");
+      soundHere = false;
+      el("vsound").textContent = "🔇 Sound here";
+      el("vsound").classList.remove("sel");
+      el("vnote").textContent = "Sound comes from the laptop.";
+    }
     if (shown) { el("frame").replaceChildren(); shown = null; } return; }
   if (!shown || shown.video !== p.video) return load(p);
   if (want) {
@@ -607,6 +623,7 @@ refresh();
 browsers = {}  # browser id -> (its player tabs, time)
 last_match = [None, 0.0]  # tab that last matched, to ride over song changes
 apps = []  # desktop players that are running
+reloads = {}  # old extension version -> times asked to reload
 quiet = {}  # tab id -> last time the player asked for it to be muted
 tabs, commands = {}, []  # tab id -> (state, time); (tab id, command)
 lock = threading.Lock()
@@ -954,7 +971,7 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
             return self.wfile.write(art["data"])
         self.new_cookie = True
-        self.reply(PAGE, "text/html")
+        self.reply(PAGE.replace("VERSION_HERE", VERSION), "text/html")
 
     def do_POST(self):
         global picked, chosen_tab
@@ -974,6 +991,10 @@ class Handler(BaseHTTPRequestHandler):
                     commands[:] = [x for x in commands if x[1] not in out]
                     out = out + [{"do": "mute", "value": [t for t, at in list(quiet.items())
                                                          if t in mine and time.time() - at < 20]}]
+                    old = body.get("ext")
+                    if old and old != MANIFEST["version"] and reloads.get(old, 0) < 2:  # never loop
+                        reloads[old] = reloads.get(old, 0) + 1
+                        out.append({"do": "reload"})
                     return self.reply(json.dumps(out))
                 tab = body.get("tab")
                 tabs[tab] = (body, time.time())
@@ -1141,6 +1162,74 @@ def mode_item(label, mode):
     return Item(label, pick, radio=True, checked=lambda _: cfg["mode"] == mode)
 
 
+# ---------- Updates from GitHub Releases ----------
+RELEASES = "https://api.github.com/repos/Davemode254/music-remote/releases/latest"
+update = None  # the newer release, once one is found
+
+
+def number(version):
+    return tuple(int(n) for n in re.findall(r"\d+", version))
+
+
+def fetch(url):
+    request = urllib.request.Request(url, headers={"User-Agent": "MusicRemote/" + VERSION})
+    with urllib.request.urlopen(request, timeout=60) as reply:
+        return reply.read()
+
+
+def check_for_update():
+    global update
+    release = json.loads(fetch(RELEASES))
+    if number(release["tag_name"]) <= number(VERSION):
+        return None
+    asset = next(a for a in release["assets"] if a["name"] == "MusicRemoteSetup.exe")
+    update = {"version": release["tag_name"].lstrip("v"), "url": asset["browser_download_url"],
+              "digest": asset.get("digest") or "", "page": release["html_url"]}
+    return update
+
+
+def install_update(icon):
+    if not getattr(sys, "frozen", False):  # running as a script: just show the release
+        return webbrowser.open(update["page"])
+    data = fetch(update["url"])
+    if update["digest"] != "sha256:" + hashlib.sha256(data).hexdigest():
+        return message("The download did not match GitHub's checksum, so it was not installed.")
+    setup = Path(tempfile.gettempdir()) / "MusicRemoteSetup.exe"
+    setup.write_bytes(data)
+    script = setup.with_suffix(".bat")  # waits for this app to close, then installs
+    script.write_text(f'@ping -n 4 127.0.0.1 >nul\n@"{setup}" /SILENT /SUPPRESSMSGBOXES /NORESTART\n',
+                      encoding="mbcs")
+    os.environ["PYINSTALLER_RESET_ENVIRONMENT"] = "1"
+    subprocess.Popen(["cmd", "/c", str(script)], creationflags=subprocess.CREATE_NO_WINDOW)
+    icon.stop()
+
+
+def update_clicked(icon, _item):
+    try:
+        if not (update or check_for_update()):
+            return message(f"You have the newest version ({VERSION}).")
+        answer = C.windll.user32.MessageBoxW(0, f"Install version {update['version']} now?",
+                                             "Music Remote", 0x40024)
+        if answer == 6:  # Yes
+            install_update(icon)
+    except Exception as error:
+        message(f"Could not update:\n{error}")
+
+
+def watch_updates(icon):
+    icon.visible = True
+    while True:
+        try:
+            if check_for_update():
+                icon.update_menu()
+                icon.notify(f"Version {update['version']} is ready. Right-click the icon to install.",
+                            "Music Remote")
+                return
+        except Exception:
+            pass  # offline, or nothing released yet
+        time.sleep(6 * 3600)
+
+
 picture = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
 draw = ImageDraw.Draw(picture)
 draw.ellipse((0, 0, 63, 63), fill=(124, 92, 255))
@@ -1159,10 +1248,13 @@ menu = Menu(
     Menu.SEPARATOR,
     Item("Open extension folder", lambda *_: os.startfile(HERE / "MusicRemoteExtension")),
     Item("Start with Windows", toggle_startup, checked=starts_with_windows),
+    Item(lambda _: f"Update to {update['version']}" if update else "Check for updates", update_clicked),
     Item("Quit", lambda icon, _: icon.stop()),
 )
 
 try:
-    pystray.Icon("MusicRemote", picture, "Music Remote", menu).run()
+    pystray.Icon("MusicRemote", picture, "Music Remote", menu).run(
+        setup=lambda icon: threading.Thread(target=watch_updates, args=(icon,), daemon=True).start())
+    # (watch_updates makes the icon visible)
 finally:
     restore_lid()

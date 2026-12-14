@@ -1,6 +1,6 @@
 [Setup]
 AppName=Music Remote
-AppVersion=1.5
+AppVersion=1.6
 DefaultDirName={localappdata}\Programs\MusicRemote
 DefaultGroupName=Music Remote
 PrivilegesRequired=lowest
