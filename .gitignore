@@ -1,0 +1,12 @@
+remote_key.txt
+sync_key.txt
+port.txt
+allow_wifi.txt
+native_host.json
+native_host.bat
+MusicRemoteExtension/
+build/
+dist/
+Output/
+*.spec
+__pycache__/
