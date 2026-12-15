@@ -1,6 +1,8 @@
 """Music Remote: control YouTube Music in Brave from your phone on the same Wi-Fi."""
 import ctypes as C
+import colorsys
 import hashlib
+import io
 import hmac
 import tempfile
 import urllib.request
@@ -36,7 +38,8 @@ if "--launch" in sys.argv:
 try:
     import pystray
     from pystray import Menu, MenuItem as Item
-    from PIL import Image, ImageDraw
+    from PIL import Image, ImageDraw, ImageFilter
+    from pycaw.pycaw import IAudioMeterInformation
     import asyncio
     import datetime
     import comtypes
@@ -88,7 +91,7 @@ def free_port():
 
 
 PORT = free_port()
-VERSION = "1.7.2"
+VERSION = "1.8.0"
 def secret(name):
     f = HERE / name
     if not f.exists() or len(f.read_text().strip()) < 30:
@@ -1262,9 +1265,37 @@ def browser_in_front():
     return bool(found) and os.path.basename(name.value).lower() in BROWSERS
 
 
+def cover_colours(cover):
+    """Three bright colours that belong to this album cover."""
+    small = cover.convert("RGB").resize((48, 48)).quantize(8).convert("RGB")
+    found = [(colorsys.rgb_to_hsv(*(c / 255 for c in rgb)), count) for count, rgb in small.getcolors(2304)]
+    found.sort(key=lambda f: f[1] * (0.05 + f[0][1] * f[0][2]), reverse=True)
+    picks = [f[0] for f in found[:3]]
+    picks += [picks[0]] * (3 - len(picks))
+    colours = []
+    for i, (h, sat, _) in enumerate(picks):
+        sat = 0.15 if sat < 0.12 else max(0.55, min(sat, 0.85))  # grey covers stay silvery
+        rgb = colorsys.hsv_to_rgb(h, sat, 1.0 - i * 0.08)
+        colours.append("#%02x%02x%02x" % tuple(int(c * 255) for c in rgb))
+    return colours
+
+
+def frosted(cover, w, h, radius):
+    """The cover blurred into glass, cut to the island's shape."""
+    soft = cover.convert("RGB").resize((24, 24)).filter(ImageFilter.GaussianBlur(3)).resize((w, h), Image.BICUBIC)
+    soft = Image.blend(soft, Image.new("RGB", (w, h), (12, 12, 18)), 0.5)
+    shape = Image.new("1", (w, h), 0)
+    ImageDraw.Draw(shape).rounded_rectangle((0, 0, w - 1, h - 1), radius, fill=1)
+    out = Image.new("RGB", (w, h), (1, 2, 3))  # the see-through colour
+    out.paste(soft, (0, 0), shape)
+    ImageDraw.Draw(out).rounded_rectangle((0, 0, w - 1, h - 1), radius, outline=(120, 120, 135))
+    return out
+
+
 def island():
     import math
     import tkinter as tk
+    from PIL import ImageTk
     root = tk.Tk()
     root.overrideredirect(True)
     root.attributes("-topmost", True)
@@ -1281,10 +1312,47 @@ def island():
     canvas = tk.Canvas(root, bg=hole, highlightthickness=0)
     canvas.pack(fill="both", expand=True)
 
+    look = {"url": None, "cover": Image.new("RGB", (8, 8), (30, 24, 48)), "id": 0,
+            "colours": ["#a78bfa", "#22d3ee", "#f472b6"]}
+
+    def load_cover(url):
+        if url == look["url"] or not url:
+            return
+        look["url"] = url
+        full = f"http://127.0.0.1:{PORT}{url}" if url.startswith("/") else url
+        cover = Image.open(io.BytesIO(fetch(full))).convert("RGB")
+        look.update(cover=cover, colours=cover_colours(cover), id=look["id"] + 1)
+
+    # the loudness of whatever Windows is playing drives the light
+    beat = {"meter": None, "checked": 0.0, "level": 0.0, "top": 0.1, "usual": 0.0, "pulse": 0.0}
+    try:
+        comtypes.CoInitialize()
+    except OSError:
+        pass
+
+    def listen():
+        try:
+            if time.monotonic() - beat["checked"] > 5:  # follows a change of headphones
+                beat["checked"] = time.monotonic()
+                device = AudioUtilities.GetSpeakers()
+                beat["meter"] = getattr(device, "_dev", device).Activate(
+                    IAudioMeterInformation._iid_, CLSCTX_ALL, None).QueryInterface(IAudioMeterInformation)
+            peak = beat["meter"].GetPeakValue()
+        except Exception:
+            peak = 0.3  # no meter: a gentle steady wave
+        beat["top"] = max(peak, beat["top"] * 0.995, 0.05)  # adapts to quiet and loud songs
+        loud = peak / beat["top"]
+        if loud > beat["usual"] * 1.18 and loud > 0.45:
+            beat["pulse"] = 1.0
+        beat["pulse"] *= 0.82
+        beat["usual"] += (loud - beat["usual"]) * 0.08
+        beat["level"] = loud if loud > beat["level"] else beat["level"] * 0.8 + loud * 0.2
+
     def poll():
         while True:
             try:
                 state.update(island_call("/state"))
+                load_cover(state.get("art") or "")
             except Exception:
                 pass
             time.sleep(1)
@@ -1312,23 +1380,25 @@ def island():
     def text(x, y, words, size_, colour="white", anchor="w"):
         canvas.create_text(x, y, text=words, fill=colour, anchor=anchor, font=("Segoe UI", size_))
 
+    painted = {"key": None, "image": None}
+
     def pill(w, h, r):
-        for x in (0, w - 2 * r):
-            for y in (0, h - 2 * r):
-                canvas.create_oval(x, y, x + 2 * r, y + 2 * r, fill="black", outline="black")
-        canvas.create_rectangle(r, 0, w - r, h, fill="black", outline="black")
-        canvas.create_rectangle(0, r, w, h - r, fill="black", outline="black")
+        key = (look["id"], w, h)
+        if painted["key"] != key:
+            painted.update(key=key, image=ImageTk.PhotoImage(frosted(look["cover"], w, h, r)))
+        canvas.create_image(0, 0, image=painted["image"], anchor="nw")
 
     def waves(left, right, middle, height, playing):
-        for colour, speed, turns, strength in (("#8b5cf6", 1.0, 2.0, 1.0), ("#22d3ee", 1.4, 3.0, 0.75),
-                                               ("#f472b6", 0.7, 2.5, 0.55)):
+        force = 0.2 + 0.8 * beat["level"] + 0.5 * beat["pulse"]
+        for colour, speed, turns, strength in zip(look["colours"], (1.0, 1.4, 0.7), (2.0, 3.0, 2.5),
+                                                  (1.0, 0.75, 0.55)):
             points = []
             for i in range(41):
                 t = i / 40
-                swing = height * strength * math.sin(math.pi * t) if playing else 0.6
+                swing = height * strength * force * math.sin(math.pi * t) if playing else 0.6
                 points += [left + (right - left) * t,
                            middle + swing * math.sin(turns * math.tau * t + phase[0] * speed)]
-            canvas.create_line(*points, fill=colour, width=2, smooth=True)
+            canvas.create_line(*points, fill=colour, width=2 + round(beat["pulse"]) if playing else 2, smooth=True)
 
     def open_page():
         webbrowser.open(address("127.0.0.1"))
@@ -1400,14 +1470,17 @@ def island():
         canvas.delete("all")
         spots.clear()
         pill(w, h, min(h // 2, 24))
-        phase[0] += 0.22
+        if playing:
+            listen()
+        phase[0] += 0.12 + 0.25 * beat["level"]
         if not opened[0]:
             if w < small[0] + 20:
-                waves(12, w - 12, h / 2, 5, playing)
+                waves(8, w - 8, h / 2, 6, playing)
         elif w > wide - 30:
             contents(w, players)
+            waves(22, 250, 49, 3, playing)
         moving = [round(size[0]), round(size[1])] != list(goal)
-        root.after(33 if playing or moving or opened[0] else 120, frame)
+        root.after(30 if playing or moving or opened[0] else 120, frame)
 
     threading.Thread(target=poll, daemon=True).start()
     frame()
