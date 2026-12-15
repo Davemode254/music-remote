@@ -88,7 +88,7 @@ def free_port():
 
 
 PORT = free_port()
-VERSION = "1.7.1"
+VERSION = "1.7.2"
 def secret(name):
     f = HERE / name
     if not f.exists() or len(f.read_text().strip()) < 30:
@@ -1241,6 +1241,27 @@ def island_call(path, body=None):  # talk to our own server, so routing is the s
         return json.loads(reply.read() or "null")
 
 
+BROWSERS = {"brave.exe", "chrome.exe", "msedge.exe", "firefox.exe", "opera.exe"}
+
+
+def browser_in_front():
+    user32, kernel = C.WinDLL("user32"), C.WinDLL("kernel32")
+    user32.GetForegroundWindow.restype = W.HWND
+    user32.GetWindowThreadProcessId.argtypes = [W.HWND, C.POINTER(W.DWORD)]
+    kernel.OpenProcess.restype = W.HANDLE
+    kernel.QueryFullProcessImageNameW.argtypes = [W.HANDLE, W.DWORD, W.LPWSTR, C.POINTER(W.DWORD)]
+    kernel.CloseHandle.argtypes = [W.HANDLE]
+    pid = W.DWORD()
+    user32.GetWindowThreadProcessId(user32.GetForegroundWindow(), C.byref(pid))
+    process = kernel.OpenProcess(0x1000, False, pid.value)
+    if not process:
+        return False
+    name, length = C.create_unicode_buffer(520), W.DWORD(520)
+    found = kernel.QueryFullProcessImageNameW(process, 0, name, C.byref(length))
+    kernel.CloseHandle(process)
+    return bool(found) and os.path.basename(name.value).lower() in BROWSERS
+
+
 def island():
     import math
     import tkinter as tk
@@ -1252,10 +1273,10 @@ def island():
         root.attributes("-transparentcolor", hole)
     except tk.TclError:
         pass
-    small, wide = (170, 30), 430
+    small, wide = (100, 18), 430
     state, spots = {}, []  # spots: clickable areas (x0, y0, x1, y1, click, double)
     size = [float(small[0]), float(small[1])]
-    centre = [root.winfo_screenwidth() // 2, 4]
+    centre = [root.winfo_screenwidth() // 2, 2]
     opened, listing, away, phase = [False], [False], [0.0], [0.0]
     canvas = tk.Canvas(root, bg=hole, highlightthickness=0)
     canvas.pack(fill="both", expand=True)
@@ -1352,9 +1373,11 @@ def island():
     canvas.bind("<Double-Button-1>", lambda e: hit(e, True))
 
     def frame():
-        if ISLAND_OFF.exists():
+        if ISLAND_OFF.exists() or browser_in_front():  # never cover the browser's tabs
             root.withdraw()
-            return root.after(500, frame)
+            opened[0], listing[0] = False, False
+            size[:] = [float(small[0]), float(small[1])]
+            return root.after(300, frame)
         root.deiconify()
         players = state.get("players", [])
         playing = bool(state.get("title")) and not state.get("paused", True)
@@ -1380,7 +1403,7 @@ def island():
         phase[0] += 0.22
         if not opened[0]:
             if w < small[0] + 20:
-                waves(20, w - 20, h / 2, 9, playing)
+                waves(12, w - 12, h / 2, 5, playing)
         elif w > wide - 30:
             contents(w, players)
         moving = [round(size[0]), round(size[1])] != list(goal)
