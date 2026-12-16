@@ -1,6 +1,8 @@
 """Music Remote: control YouTube Music in Brave from your phone on the same Wi-Fi."""
 import ctypes as C
+import colorsys
 import hashlib
+import io
 import hmac
 import tempfile
 import urllib.request
@@ -36,7 +38,8 @@ if "--launch" in sys.argv:
 try:
     import pystray
     from pystray import Menu, MenuItem as Item
-    from PIL import Image, ImageDraw
+    from PIL import Image, ImageDraw, ImageFilter
+    from pycaw.pycaw import IAudioMeterInformation
     import asyncio
     import datetime
     import comtypes
@@ -88,7 +91,7 @@ def free_port():
 
 
 PORT = free_port()
-VERSION = "1.7.2"
+VERSION = "1.8.1"
 def secret(name):
     f = HERE / name
     if not f.exists() or len(f.read_text().strip()) < 30:
@@ -1232,6 +1235,8 @@ def watch_updates(icon):
 
 # ---------- Island: a small always-on-top player ----------
 ISLAND_OFF = HERE / "no_island.txt"
+SHOW_IN_BROWSER = HERE / "show_in_browser.txt"  # present = keep the island visible while a browser is in front
+ISLAND_LOG = HERE / "island_error.log"
 
 
 def island_call(path, body=None):  # talk to our own server, so routing is the same as the web player
@@ -1244,13 +1249,16 @@ def island_call(path, body=None):  # talk to our own server, so routing is the s
 BROWSERS = {"brave.exe", "chrome.exe", "msedge.exe", "firefox.exe", "opera.exe"}
 
 
+_user32, _kernel = C.WinDLL("user32"), C.WinDLL("kernel32")
+_user32.GetForegroundWindow.restype = W.HWND
+_user32.GetWindowThreadProcessId.argtypes = [W.HWND, C.POINTER(W.DWORD)]
+_kernel.OpenProcess.restype = W.HANDLE
+_kernel.QueryFullProcessImageNameW.argtypes = [W.HANDLE, W.DWORD, W.LPWSTR, C.POINTER(W.DWORD)]
+_kernel.CloseHandle.argtypes = [W.HANDLE]
+
+
 def browser_in_front():
-    user32, kernel = C.WinDLL("user32"), C.WinDLL("kernel32")
-    user32.GetForegroundWindow.restype = W.HWND
-    user32.GetWindowThreadProcessId.argtypes = [W.HWND, C.POINTER(W.DWORD)]
-    kernel.OpenProcess.restype = W.HANDLE
-    kernel.QueryFullProcessImageNameW.argtypes = [W.HANDLE, W.DWORD, W.LPWSTR, C.POINTER(W.DWORD)]
-    kernel.CloseHandle.argtypes = [W.HANDLE]
+    user32, kernel = _user32, _kernel
     pid = W.DWORD()
     user32.GetWindowThreadProcessId(user32.GetForegroundWindow(), C.byref(pid))
     process = kernel.OpenProcess(0x1000, False, pid.value)
@@ -1262,13 +1270,64 @@ def browser_in_front():
     return bool(found) and os.path.basename(name.value).lower() in BROWSERS
 
 
+def cover_colours(cover):
+    """Three bright colours that belong to this album cover."""
+    small = cover.convert("RGB").resize((48, 48)).quantize(8).convert("RGB")
+    found = [(colorsys.rgb_to_hsv(*(c / 255 for c in rgb)), count) for count, rgb in small.getcolors(2304)]
+    found.sort(key=lambda f: f[1] * (0.05 + f[0][1] * f[0][2]), reverse=True)
+    picks = [f[0] for f in found[:3]]
+    picks += [picks[0]] * (3 - len(picks))
+    colours = []
+    for i, (h, sat, _) in enumerate(picks):
+        sat = 0.15 if sat < 0.12 else max(0.55, min(sat, 0.85))  # grey covers stay silvery
+        rgb = colorsys.hsv_to_rgb(h, sat, 1.0 - i * 0.08)
+        colours.append("#%02x%02x%02x" % tuple(int(c * 255) for c in rgb))
+    return colours
+
+
+def frosted(cover, w, h, radius, soft=None):
+    """The cover blurred into glass, cut to the island's shape."""
+    if soft is None:
+        soft = cover.convert("RGB").resize((24, 24)).filter(ImageFilter.GaussianBlur(3))
+    soft = soft.resize((w, h), Image.BICUBIC)
+    soft = Image.blend(soft, Image.new("RGB", (w, h), (12, 12, 18)), 0.5)
+    shape = Image.new("1", (w, h), 0)
+    ImageDraw.Draw(shape).rounded_rectangle((0, 0, w - 1, h - 1), radius, fill=1)
+    out = Image.new("RGB", (w, h), (1, 2, 3))  # the see-through colour
+    out.paste(soft, (0, 0), shape)
+    ImageDraw.Draw(out).rounded_rectangle((0, 0, w - 1, h - 1), radius, outline=(120, 120, 135))
+    return out
+
+
+def log_island(text):
+    """Write a problem to island_error.log, keeping the file small."""
+    try:
+        if ISLAND_LOG.exists() and ISLAND_LOG.stat().st_size > 200_000:
+            ISLAND_LOG.write_text("")
+        with open(ISLAND_LOG, "a", encoding="utf-8") as log:
+            log.write(time.strftime("%Y-%m-%d %H:%M:%S ") + text + "\n")
+    except OSError:
+        pass
+
+
+def run_island():
+    """Start the island, and record why if it cannot start at all."""
+    import traceback
+    try:
+        island()
+    except Exception:
+        log_island("The island stopped:\n" + traceback.format_exc())
+
+
 def island():
     import math
     import tkinter as tk
+    from PIL import ImageTk
     root = tk.Tk()
     root.overrideredirect(True)
     root.attributes("-topmost", True)
     hole = "#010203"  # this colour is see-through, which gives rounded corners
+    root.configure(bg=hole)  # new window area shows this (see-through) instead of Windows' light grey
     try:
         root.attributes("-transparentcolor", hole)
     except tk.TclError:
@@ -1281,10 +1340,50 @@ def island():
     canvas = tk.Canvas(root, bg=hole, highlightthickness=0)
     canvas.pack(fill="both", expand=True)
 
+    look = {"url": None, "cover": Image.new("RGB", (8, 8), (30, 24, 48)), "id": 0,
+            "colours": ["#a78bfa", "#22d3ee", "#f472b6"]}
+
+    def load_cover(url):
+        if url == look["url"] or not url:
+            return
+        look["url"] = url
+        full = f"http://127.0.0.1:{PORT}{url}" if url.startswith("/") else url
+        cover = Image.open(io.BytesIO(fetch(full))).convert("RGB")
+        soft = cover.resize((24, 24)).filter(ImageFilter.GaussianBlur(3))
+        mean = cover.resize((1, 1)).getpixel((0, 0))
+        look.update(cover=cover, soft=soft, colours=cover_colours(cover), id=look["id"] + 1,
+                    flat="#%02x%02x%02x" % tuple((c + 12) // 2 for c in mean))
+
+    # the loudness of whatever Windows is playing drives the light
+    beat = {"meter": None, "checked": 0.0, "level": 0.0, "top": 0.1, "usual": 0.0, "pulse": 0.0}
+    try:
+        comtypes.CoInitialize()
+    except OSError:
+        pass
+
+    def listen():
+        try:
+            if time.monotonic() - beat["checked"] > 5:  # follows a change of headphones
+                beat["checked"] = time.monotonic()
+                device = AudioUtilities.GetSpeakers()
+                beat["meter"] = getattr(device, "_dev", device).Activate(
+                    IAudioMeterInformation._iid_, CLSCTX_ALL, None).QueryInterface(IAudioMeterInformation)
+            peak = beat["meter"].GetPeakValue()
+        except Exception:
+            peak = 0.3  # no meter: a gentle steady wave
+        beat["top"] = max(peak, beat["top"] * 0.995, 0.05)  # adapts to quiet and loud songs
+        loud = peak / beat["top"]
+        if loud > beat["usual"] * 1.18 and loud > 0.45:
+            beat["pulse"] = 1.0
+        beat["pulse"] *= 0.82
+        beat["usual"] += (loud - beat["usual"]) * 0.08
+        beat["level"] = loud if loud > beat["level"] else beat["level"] * 0.8 + loud * 0.2
+
     def poll():
         while True:
             try:
                 state.update(island_call("/state"))
+                load_cover(state.get("art") or "")
             except Exception:
                 pass
             time.sleep(1)
@@ -1312,23 +1411,36 @@ def island():
     def text(x, y, words, size_, colour="white", anchor="w"):
         canvas.create_text(x, y, text=words, fill=colour, anchor=anchor, font=("Segoe UI", size_))
 
-    def pill(w, h, r):
-        for x in (0, w - 2 * r):
-            for y in (0, h - 2 * r):
-                canvas.create_oval(x, y, x + 2 * r, y + 2 * r, fill="black", outline="black")
-        canvas.create_rectangle(r, 0, w - r, h, fill="black", outline="black")
-        canvas.create_rectangle(0, r, w, h - r, fill="black", outline="black")
+    painted = {"cache": {}, "image": None}
+
+    def pill(w, h, r, settled):
+        if settled:  # full frosted look, built once per size and cover
+            key = (look["id"], w, h)
+            if key not in painted["cache"]:
+                if len(painted["cache"]) > 12:
+                    painted["cache"].clear()
+                painted["cache"][key] = ImageTk.PhotoImage(frosted(look["cover"], w, h, r, look.get("soft")))
+            painted["image"] = painted["cache"][key]  # keep a reference so Tk does not drop it
+            canvas.create_image(0, 0, image=painted["image"], anchor="nw")
+        else:  # cheap rounded shape while the island is moving
+            x2, y2 = w - 1, h - 1
+            r = min(r, x2 // 2, y2 // 2)
+            pts = [r, 0, r, 0, x2 - r, 0, x2 - r, 0, x2, 0, x2, r, x2, r, x2, y2 - r, x2, y2 - r,
+                   x2, y2, x2 - r, y2, x2 - r, y2, r, y2, r, y2, 0, y2, 0, y2 - r, 0, y2 - r,
+                   0, r, 0, r, 0, 0]
+            canvas.create_polygon(pts, smooth=True, fill=look.get("flat", "#1a1a24"), outline="#787887")
 
     def waves(left, right, middle, height, playing):
-        for colour, speed, turns, strength in (("#8b5cf6", 1.0, 2.0, 1.0), ("#22d3ee", 1.4, 3.0, 0.75),
-                                               ("#f472b6", 0.7, 2.5, 0.55)):
+        force = 0.2 + 0.8 * beat["level"] + 0.5 * beat["pulse"]
+        for colour, speed, turns, strength in zip(look["colours"], (1.0, 1.4, 0.7), (2.0, 3.0, 2.5),
+                                                  (1.0, 0.75, 0.55)):
             points = []
             for i in range(41):
                 t = i / 40
-                swing = height * strength * math.sin(math.pi * t) if playing else 0.6
+                swing = height * strength * force * math.sin(math.pi * t) if playing else 0.6
                 points += [left + (right - left) * t,
                            middle + swing * math.sin(turns * math.tau * t + phase[0] * speed)]
-            canvas.create_line(*points, fill=colour, width=2, smooth=True)
+            canvas.create_line(*points, fill=colour, width=2 + round(beat["pulse"]) if playing else 2, smooth=True)
 
     def open_page():
         webbrowser.open(address("127.0.0.1"))
@@ -1372,42 +1484,74 @@ def island():
     canvas.bind("<Button-1>", lambda e: hit(e, False))
     canvas.bind("<Double-Button-1>", lambda e: hit(e, True))
 
+    shown, lifted, last_geo = [True], [0.0], [None]
+
     def frame():
-        if ISLAND_OFF.exists() or browser_in_front():  # never cover the browser's tabs
-            root.withdraw()
+        # never let one error kill the island: log it and keep the loop alive
+        try:
+            delay = draw()
+        except Exception:
+            import traceback
+            log_island(traceback.format_exc())
+            delay = 500
+        root.after(delay, frame)
+
+    def draw():
+        try:
+            hidden = ISLAND_OFF.exists() or (not SHOW_IN_BROWSER.exists() and browser_in_front())
+        except Exception:
+            hidden = ISLAND_OFF.exists()
+        if hidden:
+            if shown[0]:
+                root.withdraw()
+                shown[0] = False
             opened[0], listing[0] = False, False
             size[:] = [float(small[0]), float(small[1])]
-            return root.after(300, frame)
-        root.deiconify()
+            last_geo[0] = None
+            return 300
+        if not shown[0]:
+            root.deiconify()
+            shown[0], lifted[0] = True, 0.0
+        if time.monotonic() - lifted[0] > 2:  # Windows can drop "topmost" after hide/show or Win+D
+            root.attributes("-topmost", True)
+            lifted[0] = time.monotonic()
         players = state.get("players", [])
         playing = bool(state.get("title")) and not state.get("paused", True)
         # open when the mouse is on it, close shortly after it leaves
+        full = 52 + (len(players) * 30 + 8 if listing[0] else 0)
         px, py = root.winfo_pointerxy()
-        inside = abs(px - centre[0]) <= size[0] / 2 and centre[1] - 4 <= py <= centre[1] + size[1]
+        ref_w, ref_h = (wide, full) if opened[0] else small  # the target size, so animating never flips it
+        inside = abs(px - centre[0]) <= ref_w / 2 + 4 and centre[1] - 4 <= py <= centre[1] + ref_h + 4
         if inside:
             opened[0], away[0] = True, 0.0
         elif opened[0]:
             away[0] = away[0] or time.monotonic()
             if time.monotonic() - away[0] > 0.6:
                 opened[0], listing[0] = False, False
-        full = 52 + (len(players) * 30 + 8 if listing[0] else 0)
+                away[0] = 0.0
         goal = (wide, full) if opened[0] else small
         for i in (0, 1):
             step = goal[i] - size[i]
-            size[i] = goal[i] if abs(step) < 1 else size[i] + step * 0.35
+            size[i] = goal[i] if abs(step) < 1 else size[i] + step * 0.45
         w, h = round(size[0]), round(size[1])
-        root.geometry(f"{w}x{h}+{centre[0] - w // 2}+{centre[1]}")
+        moving = [w, h] != list(goal)
         canvas.delete("all")
         spots.clear()
-        pill(w, h, min(h // 2, 24))
-        phase[0] += 0.22
-        if not opened[0]:
-            if w < small[0] + 20:
-                waves(12, w - 12, h / 2, 5, playing)
-        elif w > wide - 30:
+        pill(w, h, min(h // 2, 24), not moving)
+        if playing:
+            listen()
+        phase[0] += 0.12 + 0.25 * beat["level"]
+        if w <= small[0] + 20:
+            waves(8, w - 8, h / 2, 6, playing)
+        else:  # the window clips whatever does not fit yet, so it grows with its contents in place
             contents(w, players)
-        moving = [round(size[0]), round(size[1])] != list(goal)
-        root.after(33 if playing or moving or opened[0] else 120, frame)
+            waves(22, max(40, min(250, w - 20)), 49, 3, playing)
+        geo = f"{w}x{h}+{centre[0] - w // 2}+{centre[1]}"
+        if geo != last_geo[0]:  # only touch the window when its size or place changed
+            root.geometry(geo)
+            last_geo[0] = geo
+        root.update_idletasks()
+        return 30 if playing or moving or opened[0] else 120
 
     threading.Thread(target=poll, daemon=True).start()
     frame()
@@ -1418,7 +1562,11 @@ def toggle_island(*_):
     ISLAND_OFF.unlink() if ISLAND_OFF.exists() else ISLAND_OFF.write_text("off")
 
 
-threading.Thread(target=island, daemon=True).start()
+def toggle_show_in_browser(*_):
+    SHOW_IN_BROWSER.unlink() if SHOW_IN_BROWSER.exists() else SHOW_IN_BROWSER.write_text("on")
+
+
+threading.Thread(target=run_island, daemon=True).start()
 
 picture = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
 draw = ImageDraw.Draw(picture)
@@ -1438,6 +1586,7 @@ menu = Menu(
     Menu.SEPARATOR,
     Item("Open extension folder", lambda *_: os.startfile(HERE / "MusicRemoteExtension")),
     Item("Show island", toggle_island, checked=lambda _: not ISLAND_OFF.exists()),
+    Item("Show island in browser", toggle_show_in_browser, checked=lambda _: SHOW_IN_BROWSER.exists()),
     Item("Start with Windows", toggle_startup, checked=starts_with_windows),
     Item(lambda _: f"Update to {update['version']}" if update else "Check for updates", update_clicked),
     Item("Quit", lambda icon, _: icon.stop()),

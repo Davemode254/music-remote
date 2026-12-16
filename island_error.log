@@ -1,0 +1,450 @@
+2026-12-15 18:55:17 Traceback (most recent call last):
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1452, in frame
+    delay = draw()
+            ^^^^^^
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1502, in draw
+    pill(w, h, min(h // 2, 24))
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1390, in pill
+    painted.update(key=key, image=ImageTk.PhotoImage(frosted(look["cover"], w, h, r)))
+                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1290, in frosted
+    ImageDraw.Draw(shape).rounded_rectangle((0, 0, w - 1, h - 1), radius, fill=1)
+  File "C:\Users\HP\AppData\Local\Programs\Python\Python311\Lib\site-packages\PIL\ImageDraw.py", line 385, in rounded_rectangle
+    self.draw.draw_rectangle(left, fill, 1)
+ValueError: y1 must be greater than or equal to y0
+
+2026-12-15 18:55:20 Traceback (most recent call last):
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1452, in frame
+    delay = draw()
+            ^^^^^^
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1502, in draw
+    pill(w, h, min(h // 2, 24))
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1390, in pill
+    painted.update(key=key, image=ImageTk.PhotoImage(frosted(look["cover"], w, h, r)))
+                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1290, in frosted
+    ImageDraw.Draw(shape).rounded_rectangle((0, 0, w - 1, h - 1), radius, fill=1)
+  File "C:\Users\HP\AppData\Local\Programs\Python\Python311\Lib\site-packages\PIL\ImageDraw.py", line 385, in rounded_rectangle
+    self.draw.draw_rectangle(left, fill, 1)
+ValueError: y1 must be greater than or equal to y0
+
+2026-12-15 18:55:21 Traceback (most recent call last):
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1452, in frame
+    delay = draw()
+            ^^^^^^
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1502, in draw
+    pill(w, h, min(h // 2, 24))
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1390, in pill
+    painted.update(key=key, image=ImageTk.PhotoImage(frosted(look["cover"], w, h, r)))
+                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1290, in frosted
+    ImageDraw.Draw(shape).rounded_rectangle((0, 0, w - 1, h - 1), radius, fill=1)
+  File "C:\Users\HP\AppData\Local\Programs\Python\Python311\Lib\site-packages\PIL\ImageDraw.py", line 385, in rounded_rectangle
+    self.draw.draw_rectangle(left, fill, 1)
+ValueError: y1 must be greater than or equal to y0
+
+2026-12-15 18:55:24 Traceback (most recent call last):
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1452, in frame
+    delay = draw()
+            ^^^^^^
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1502, in draw
+    pill(w, h, min(h // 2, 24))
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1390, in pill
+    painted.update(key=key, image=ImageTk.PhotoImage(frosted(look["cover"], w, h, r)))
+                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1290, in frosted
+    ImageDraw.Draw(shape).rounded_rectangle((0, 0, w - 1, h - 1), radius, fill=1)
+  File "C:\Users\HP\AppData\Local\Programs\Python\Python311\Lib\site-packages\PIL\ImageDraw.py", line 385, in rounded_rectangle
+    self.draw.draw_rectangle(left, fill, 1)
+ValueError: y1 must be greater than or equal to y0
+
+2026-12-15 18:55:47 Traceback (most recent call last):
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1452, in frame
+    delay = draw()
+            ^^^^^^
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1502, in draw
+    pill(w, h, min(h // 2, 24))
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1390, in pill
+    painted.update(key=key, image=ImageTk.PhotoImage(frosted(look["cover"], w, h, r)))
+                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1290, in frosted
+    ImageDraw.Draw(shape).rounded_rectangle((0, 0, w - 1, h - 1), radius, fill=1)
+  File "C:\Users\HP\AppData\Local\Programs\Python\Python311\Lib\site-packages\PIL\ImageDraw.py", line 385, in rounded_rectangle
+    self.draw.draw_rectangle(left, fill, 1)
+ValueError: y1 must be greater than or equal to y0
+
+2026-12-15 18:55:50 Traceback (most recent call last):
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1452, in frame
+    delay = draw()
+            ^^^^^^
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1502, in draw
+    pill(w, h, min(h // 2, 24))
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1390, in pill
+    painted.update(key=key, image=ImageTk.PhotoImage(frosted(look["cover"], w, h, r)))
+                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1290, in frosted
+    ImageDraw.Draw(shape).rounded_rectangle((0, 0, w - 1, h - 1), radius, fill=1)
+  File "C:\Users\HP\AppData\Local\Programs\Python\Python311\Lib\site-packages\PIL\ImageDraw.py", line 385, in rounded_rectangle
+    self.draw.draw_rectangle(left, fill, 1)
+ValueError: y1 must be greater than or equal to y0
+
+2026-12-15 18:55:53 Traceback (most recent call last):
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1452, in frame
+    delay = draw()
+            ^^^^^^
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1502, in draw
+    pill(w, h, min(h // 2, 24))
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1390, in pill
+    painted.update(key=key, image=ImageTk.PhotoImage(frosted(look["cover"], w, h, r)))
+                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1290, in frosted
+    ImageDraw.Draw(shape).rounded_rectangle((0, 0, w - 1, h - 1), radius, fill=1)
+  File "C:\Users\HP\AppData\Local\Programs\Python\Python311\Lib\site-packages\PIL\ImageDraw.py", line 385, in rounded_rectangle
+    self.draw.draw_rectangle(left, fill, 1)
+ValueError: y1 must be greater than or equal to y0
+
+2026-12-15 18:56:07 Traceback (most recent call last):
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1452, in frame
+    delay = draw()
+            ^^^^^^
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1502, in draw
+    pill(w, h, min(h // 2, 24))
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1390, in pill
+    painted.update(key=key, image=ImageTk.PhotoImage(frosted(look["cover"], w, h, r)))
+                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1290, in frosted
+    ImageDraw.Draw(shape).rounded_rectangle((0, 0, w - 1, h - 1), radius, fill=1)
+  File "C:\Users\HP\AppData\Local\Programs\Python\Python311\Lib\site-packages\PIL\ImageDraw.py", line 385, in rounded_rectangle
+    self.draw.draw_rectangle(left, fill, 1)
+ValueError: y1 must be greater than or equal to y0
+
+2026-12-15 18:56:09 Traceback (most recent call last):
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1452, in frame
+    delay = draw()
+            ^^^^^^
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1502, in draw
+    pill(w, h, min(h // 2, 24))
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1390, in pill
+    painted.update(key=key, image=ImageTk.PhotoImage(frosted(look["cover"], w, h, r)))
+                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1290, in frosted
+    ImageDraw.Draw(shape).rounded_rectangle((0, 0, w - 1, h - 1), radius, fill=1)
+  File "C:\Users\HP\AppData\Local\Programs\Python\Python311\Lib\site-packages\PIL\ImageDraw.py", line 385, in rounded_rectangle
+    self.draw.draw_rectangle(left, fill, 1)
+ValueError: y1 must be greater than or equal to y0
+
+2026-12-15 18:56:58 Traceback (most recent call last):
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1452, in frame
+    delay = draw()
+            ^^^^^^
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1502, in draw
+    pill(w, h, min(h // 2, 24))
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1390, in pill
+    painted.update(key=key, image=ImageTk.PhotoImage(frosted(look["cover"], w, h, r)))
+                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1290, in frosted
+    ImageDraw.Draw(shape).rounded_rectangle((0, 0, w - 1, h - 1), radius, fill=1)
+  File "C:\Users\HP\AppData\Local\Programs\Python\Python311\Lib\site-packages\PIL\ImageDraw.py", line 385, in rounded_rectangle
+    self.draw.draw_rectangle(left, fill, 1)
+ValueError: y1 must be greater than or equal to y0
+
+2026-12-15 18:58:06 Traceback (most recent call last):
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1452, in frame
+    delay = draw()
+            ^^^^^^
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1502, in draw
+    pill(w, h, min(h // 2, 24))
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1390, in pill
+    painted.update(key=key, image=ImageTk.PhotoImage(frosted(look["cover"], w, h, r)))
+                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1290, in frosted
+    ImageDraw.Draw(shape).rounded_rectangle((0, 0, w - 1, h - 1), radius, fill=1)
+  File "C:\Users\HP\AppData\Local\Programs\Python\Python311\Lib\site-packages\PIL\ImageDraw.py", line 385, in rounded_rectangle
+    self.draw.draw_rectangle(left, fill, 1)
+ValueError: y1 must be greater than or equal to y0
+
+2026-12-15 18:58:27 Traceback (most recent call last):
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1452, in frame
+    delay = draw()
+            ^^^^^^
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1502, in draw
+    pill(w, h, min(h // 2, 24))
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1390, in pill
+    painted.update(key=key, image=ImageTk.PhotoImage(frosted(look["cover"], w, h, r)))
+                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1290, in frosted
+    ImageDraw.Draw(shape).rounded_rectangle((0, 0, w - 1, h - 1), radius, fill=1)
+  File "C:\Users\HP\AppData\Local\Programs\Python\Python311\Lib\site-packages\PIL\ImageDraw.py", line 385, in rounded_rectangle
+    self.draw.draw_rectangle(left, fill, 1)
+ValueError: y1 must be greater than or equal to y0
+
+2026-12-15 18:58:37 Traceback (most recent call last):
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1452, in frame
+    delay = draw()
+            ^^^^^^
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1502, in draw
+    pill(w, h, min(h // 2, 24))
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1390, in pill
+    painted.update(key=key, image=ImageTk.PhotoImage(frosted(look["cover"], w, h, r)))
+                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1290, in frosted
+    ImageDraw.Draw(shape).rounded_rectangle((0, 0, w - 1, h - 1), radius, fill=1)
+  File "C:\Users\HP\AppData\Local\Programs\Python\Python311\Lib\site-packages\PIL\ImageDraw.py", line 385, in rounded_rectangle
+    self.draw.draw_rectangle(left, fill, 1)
+ValueError: y1 must be greater than or equal to y0
+
+2026-12-15 18:58:42 Traceback (most recent call last):
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1452, in frame
+    delay = draw()
+            ^^^^^^
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1502, in draw
+    pill(w, h, min(h // 2, 24))
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1390, in pill
+    painted.update(key=key, image=ImageTk.PhotoImage(frosted(look["cover"], w, h, r)))
+                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1290, in frosted
+    ImageDraw.Draw(shape).rounded_rectangle((0, 0, w - 1, h - 1), radius, fill=1)
+  File "C:\Users\HP\AppData\Local\Programs\Python\Python311\Lib\site-packages\PIL\ImageDraw.py", line 385, in rounded_rectangle
+    self.draw.draw_rectangle(left, fill, 1)
+ValueError: y1 must be greater than or equal to y0
+
+2026-12-15 19:01:54 Traceback (most recent call last):
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1455, in frame
+    delay = draw()
+            ^^^^^^
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1506, in draw
+    pill(w, h, min(h // 2, 24))
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1393, in pill
+    painted.update(key=key, image=ImageTk.PhotoImage(frosted(look["cover"], w, h, r, look.get("soft"))))
+                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1292, in frosted
+    ImageDraw.Draw(shape).rounded_rectangle((0, 0, w - 1, h - 1), radius, fill=1)
+  File "C:\Users\HP\AppData\Local\Programs\Python\Python311\Lib\site-packages\PIL\ImageDraw.py", line 385, in rounded_rectangle
+    self.draw.draw_rectangle(left, fill, 1)
+ValueError: y1 must be greater than or equal to y0
+
+2026-12-15 19:01:59 Traceback (most recent call last):
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1455, in frame
+    delay = draw()
+            ^^^^^^
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1506, in draw
+    pill(w, h, min(h // 2, 24))
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1393, in pill
+    painted.update(key=key, image=ImageTk.PhotoImage(frosted(look["cover"], w, h, r, look.get("soft"))))
+                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1292, in frosted
+    ImageDraw.Draw(shape).rounded_rectangle((0, 0, w - 1, h - 1), radius, fill=1)
+  File "C:\Users\HP\AppData\Local\Programs\Python\Python311\Lib\site-packages\PIL\ImageDraw.py", line 385, in rounded_rectangle
+    self.draw.draw_rectangle(left, fill, 1)
+ValueError: y1 must be greater than or equal to y0
+
+2026-12-15 19:02:09 Traceback (most recent call last):
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1455, in frame
+    delay = draw()
+            ^^^^^^
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1506, in draw
+    pill(w, h, min(h // 2, 24))
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1393, in pill
+    painted.update(key=key, image=ImageTk.PhotoImage(frosted(look["cover"], w, h, r, look.get("soft"))))
+                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1292, in frosted
+    ImageDraw.Draw(shape).rounded_rectangle((0, 0, w - 1, h - 1), radius, fill=1)
+  File "C:\Users\HP\AppData\Local\Programs\Python\Python311\Lib\site-packages\PIL\ImageDraw.py", line 385, in rounded_rectangle
+    self.draw.draw_rectangle(left, fill, 1)
+ValueError: y1 must be greater than or equal to y0
+
+2026-12-15 19:02:23 Traceback (most recent call last):
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1455, in frame
+    delay = draw()
+            ^^^^^^
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1506, in draw
+    pill(w, h, min(h // 2, 24))
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1393, in pill
+    painted.update(key=key, image=ImageTk.PhotoImage(frosted(look["cover"], w, h, r, look.get("soft"))))
+                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1292, in frosted
+    ImageDraw.Draw(shape).rounded_rectangle((0, 0, w - 1, h - 1), radius, fill=1)
+  File "C:\Users\HP\AppData\Local\Programs\Python\Python311\Lib\site-packages\PIL\ImageDraw.py", line 385, in rounded_rectangle
+    self.draw.draw_rectangle(left, fill, 1)
+ValueError: y1 must be greater than or equal to y0
+
+2026-12-15 19:02:25 Traceback (most recent call last):
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1455, in frame
+    delay = draw()
+            ^^^^^^
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1506, in draw
+    pill(w, h, min(h // 2, 24))
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1393, in pill
+    painted.update(key=key, image=ImageTk.PhotoImage(frosted(look["cover"], w, h, r, look.get("soft"))))
+                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1292, in frosted
+    ImageDraw.Draw(shape).rounded_rectangle((0, 0, w - 1, h - 1), radius, fill=1)
+  File "C:\Users\HP\AppData\Local\Programs\Python\Python311\Lib\site-packages\PIL\ImageDraw.py", line 385, in rounded_rectangle
+    self.draw.draw_rectangle(left, fill, 1)
+ValueError: y1 must be greater than or equal to y0
+
+2026-12-15 19:02:40 Traceback (most recent call last):
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1455, in frame
+    delay = draw()
+            ^^^^^^
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1506, in draw
+    pill(w, h, min(h // 2, 24))
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1393, in pill
+    painted.update(key=key, image=ImageTk.PhotoImage(frosted(look["cover"], w, h, r, look.get("soft"))))
+                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1292, in frosted
+    ImageDraw.Draw(shape).rounded_rectangle((0, 0, w - 1, h - 1), radius, fill=1)
+  File "C:\Users\HP\AppData\Local\Programs\Python\Python311\Lib\site-packages\PIL\ImageDraw.py", line 385, in rounded_rectangle
+    self.draw.draw_rectangle(left, fill, 1)
+ValueError: y1 must be greater than or equal to y0
+
+2026-12-15 19:03:02 Traceback (most recent call last):
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1455, in frame
+    delay = draw()
+            ^^^^^^
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1506, in draw
+    pill(w, h, min(h // 2, 24))
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1393, in pill
+    painted.update(key=key, image=ImageTk.PhotoImage(frosted(look["cover"], w, h, r, look.get("soft"))))
+                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1292, in frosted
+    ImageDraw.Draw(shape).rounded_rectangle((0, 0, w - 1, h - 1), radius, fill=1)
+  File "C:\Users\HP\AppData\Local\Programs\Python\Python311\Lib\site-packages\PIL\ImageDraw.py", line 385, in rounded_rectangle
+    self.draw.draw_rectangle(left, fill, 1)
+ValueError: y1 must be greater than or equal to y0
+
+2026-12-15 19:03:04 Traceback (most recent call last):
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1455, in frame
+    delay = draw()
+            ^^^^^^
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1506, in draw
+    pill(w, h, min(h // 2, 24))
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1393, in pill
+    painted.update(key=key, image=ImageTk.PhotoImage(frosted(look["cover"], w, h, r, look.get("soft"))))
+                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1292, in frosted
+    ImageDraw.Draw(shape).rounded_rectangle((0, 0, w - 1, h - 1), radius, fill=1)
+  File "C:\Users\HP\AppData\Local\Programs\Python\Python311\Lib\site-packages\PIL\ImageDraw.py", line 385, in rounded_rectangle
+    self.draw.draw_rectangle(left, fill, 1)
+ValueError: y1 must be greater than or equal to y0
+
+2026-12-15 19:04:10 Traceback (most recent call last):
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1455, in frame
+    delay = draw()
+            ^^^^^^
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1506, in draw
+    pill(w, h, min(h // 2, 24))
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1393, in pill
+    painted.update(key=key, image=ImageTk.PhotoImage(frosted(look["cover"], w, h, r, look.get("soft"))))
+                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1292, in frosted
+    ImageDraw.Draw(shape).rounded_rectangle((0, 0, w - 1, h - 1), radius, fill=1)
+  File "C:\Users\HP\AppData\Local\Programs\Python\Python311\Lib\site-packages\PIL\ImageDraw.py", line 385, in rounded_rectangle
+    self.draw.draw_rectangle(left, fill, 1)
+ValueError: y1 must be greater than or equal to y0
+
+2026-12-15 19:04:20 Traceback (most recent call last):
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1455, in frame
+    delay = draw()
+            ^^^^^^
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1506, in draw
+    pill(w, h, min(h // 2, 24))
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1393, in pill
+    painted.update(key=key, image=ImageTk.PhotoImage(frosted(look["cover"], w, h, r, look.get("soft"))))
+                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1292, in frosted
+    ImageDraw.Draw(shape).rounded_rectangle((0, 0, w - 1, h - 1), radius, fill=1)
+  File "C:\Users\HP\AppData\Local\Programs\Python\Python311\Lib\site-packages\PIL\ImageDraw.py", line 385, in rounded_rectangle
+    self.draw.draw_rectangle(left, fill, 1)
+ValueError: y1 must be greater than or equal to y0
+
+2026-12-15 19:04:23 Traceback (most recent call last):
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1455, in frame
+    delay = draw()
+            ^^^^^^
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1506, in draw
+    pill(w, h, min(h // 2, 24))
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1393, in pill
+    painted.update(key=key, image=ImageTk.PhotoImage(frosted(look["cover"], w, h, r, look.get("soft"))))
+                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1292, in frosted
+    ImageDraw.Draw(shape).rounded_rectangle((0, 0, w - 1, h - 1), radius, fill=1)
+  File "C:\Users\HP\AppData\Local\Programs\Python\Python311\Lib\site-packages\PIL\ImageDraw.py", line 385, in rounded_rectangle
+    self.draw.draw_rectangle(left, fill, 1)
+ValueError: y1 must be greater than or equal to y0
+
+2026-12-15 19:04:26 Traceback (most recent call last):
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1455, in frame
+    delay = draw()
+            ^^^^^^
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1506, in draw
+    pill(w, h, min(h // 2, 24))
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1393, in pill
+    painted.update(key=key, image=ImageTk.PhotoImage(frosted(look["cover"], w, h, r, look.get("soft"))))
+                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1292, in frosted
+    ImageDraw.Draw(shape).rounded_rectangle((0, 0, w - 1, h - 1), radius, fill=1)
+  File "C:\Users\HP\AppData\Local\Programs\Python\Python311\Lib\site-packages\PIL\ImageDraw.py", line 385, in rounded_rectangle
+    self.draw.draw_rectangle(left, fill, 1)
+ValueError: y1 must be greater than or equal to y0
+
+2026-12-15 19:05:50 Traceback (most recent call last):
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1455, in frame
+    delay = draw()
+            ^^^^^^
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1506, in draw
+    pill(w, h, min(h // 2, 24))
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1393, in pill
+    painted.update(key=key, image=ImageTk.PhotoImage(frosted(look["cover"], w, h, r, look.get("soft"))))
+                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1292, in frosted
+    ImageDraw.Draw(shape).rounded_rectangle((0, 0, w - 1, h - 1), radius, fill=1)
+  File "C:\Users\HP\AppData\Local\Programs\Python\Python311\Lib\site-packages\PIL\ImageDraw.py", line 385, in rounded_rectangle
+    self.draw.draw_rectangle(left, fill, 1)
+ValueError: y1 must be greater than or equal to y0
+
+2026-12-15 19:05:58 Traceback (most recent call last):
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1455, in frame
+    delay = draw()
+            ^^^^^^
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1506, in draw
+    pill(w, h, min(h // 2, 24))
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1393, in pill
+    painted.update(key=key, image=ImageTk.PhotoImage(frosted(look["cover"], w, h, r, look.get("soft"))))
+                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1292, in frosted
+    ImageDraw.Draw(shape).rounded_rectangle((0, 0, w - 1, h - 1), radius, fill=1)
+  File "C:\Users\HP\AppData\Local\Programs\Python\Python311\Lib\site-packages\PIL\ImageDraw.py", line 385, in rounded_rectangle
+    self.draw.draw_rectangle(left, fill, 1)
+ValueError: y1 must be greater than or equal to y0
+
+2026-12-15 19:06:00 Traceback (most recent call last):
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1455, in frame
+    delay = draw()
+            ^^^^^^
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1506, in draw
+    pill(w, h, min(h // 2, 24))
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1393, in pill
+    painted.update(key=key, image=ImageTk.PhotoImage(frosted(look["cover"], w, h, r, look.get("soft"))))
+                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1292, in frosted
+    ImageDraw.Draw(shape).rounded_rectangle((0, 0, w - 1, h - 1), radius, fill=1)
+  File "C:\Users\HP\AppData\Local\Programs\Python\Python311\Lib\site-packages\PIL\ImageDraw.py", line 385, in rounded_rectangle
+    self.draw.draw_rectangle(left, fill, 1)
+ValueError: y1 must be greater than or equal to y0
+
+2026-12-15 19:06:11 Traceback (most recent call last):
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1455, in frame
+    delay = draw()
+            ^^^^^^
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1506, in draw
+    pill(w, h, min(h // 2, 24))
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1393, in pill
+    painted.update(key=key, image=ImageTk.PhotoImage(frosted(look["cover"], w, h, r, look.get("soft"))))
+                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Music_Lid\MusicLid\MusicRemote.pyw", line 1292, in frosted
+    ImageDraw.Draw(shape).rounded_rectangle((0, 0, w - 1, h - 1), radius, fill=1)
+  File "C:\Users\HP\AppData\Local\Programs\Python\Python311\Lib\site-packages\PIL\ImageDraw.py", line 385, in rounded_rectangle
+    self.draw.draw_rectangle(left, fill, 1)
+ValueError: y1 must be greater than or equal to y0
+
